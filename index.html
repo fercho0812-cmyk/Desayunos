@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#f97316">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Desayunos</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,Roboto,sans-serif}
+body{background:#fff7ed;color:#3b2a1a;padding-bottom:80px}
+header{background:#f97316;color:#fff;padding:16px;font-size:20px;font-weight:700;position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center}
+main{padding:12px;max-width:700px;margin:auto}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;border-top:1px solid #fed7aa;z-index:5}
+nav button{flex:1;padding:12px 4px;border:none;background:none;font-size:13px;color:#9a6b44}
+nav button.on{color:#f97316;font-weight:700}
+nav span{display:block;font-size:22px}
+.card{background:#fff;border-radius:14px;padding:12px;margin-bottom:10px;box-shadow:0 1px 4px #0001;display:flex;gap:12px;align-items:center}
+.card img,.ph{width:64px;height:64px;border-radius:10px;object-fit:cover;background:#ffedd5;display:flex;align-items:center;justify-content:center;font-size:28px;flex-shrink:0}
+.card .t{font-weight:600}.card small{color:#9a6b44}
+.tag{display:inline-block;background:#ffedd5;color:#c2410c;border-radius:20px;padding:2px 8px;font-size:12px;margin:2px 2px 0 0}
+input,textarea,select{width:100%;padding:10px;border:1px solid #fdba74;border-radius:10px;font-size:16px;margin:4px 0 12px;background:#fff}
+textarea{min-height:90px}
+label{font-weight:600;font-size:14px}
+.btn{background:#f97316;color:#fff;border:none;border-radius:10px;padding:12px 16px;font-size:16px;font-weight:600;width:100%;margin-top:6px}
+.btn.sec{background:#fff;color:#f97316;border:1px solid #f97316}
+.btn.del{background:#fee2e2;color:#b91c1c}
+.fab{position:fixed;right:18px;bottom:84px;width:58px;height:58px;border-radius:50%;background:#f97316;color:#fff;border:none;font-size:32px;box-shadow:0 3px 10px #0003;z-index:6}
+.hidden{display:none!important}
+.week{background:#fff;border-radius:14px;padding:10px;margin-bottom:12px}
+.week h3{font-size:15px;color:#c2410c;margin-bottom:6px}
+.day{display:flex;align-items:center;gap:10px;padding:8px 4px;border-bottom:1px solid #ffedd5}
+.day:last-child{border:none}
+.day .d{width:64px;font-size:13px;color:#9a6b44}.day .d b{display:block;color:#3b2a1a;font-size:15px}
+.day .r{flex:1;font-weight:500}.day .r.empty{color:#d6a77a;font-style:italic;font-weight:400}
+.day.today{background:#fff7ed;border-radius:8px}
+.mini{background:none;border:none;font-size:20px;padding:4px}
+.today-box{background:linear-gradient(135deg,#f97316,#fb923c);color:#fff;border-radius:16px;padding:16px;margin-bottom:14px}
+.today-box h2{font-size:22px;margin-top:4px}
+.modal{position:fixed;inset:0;background:#0006;z-index:20;display:flex;align-items:flex-end}
+.sheet{background:#fff7ed;width:100%;max-height:90vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px}
+.hero{width:100%;max-height:260px;object-fit:cover;border-radius:14px;margin-bottom:10px}
+h2.sec{margin:14px 0 6px;font-size:17px;color:#c2410c}
+pre{white-space:pre-wrap;font-family:inherit;line-height:1.5}
+.row{display:flex;gap:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.chips button{border:1px solid #fdba74;background:#fff;border-radius:20px;padding:5px 12px;font-size:13px;color:#c2410c}
+.chips button.on{background:#f97316;color:#fff}
+.ings{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.ing{background:#fff;border:2px solid #ffedd5;border-radius:14px;padding:8px 2px;text-align:center;font-size:12px;color:#7c4a1e;user-select:none}
+.ing span{display:block;font-size:32px;line-height:1.2}
+.ing.on{border-color:#f97316;background:#ffedd5;font-weight:700}
+.match{font-size:12px;color:#16a34a}
+#bg{position:fixed;inset:0;z-index:0;background-size:cover;background-position:center 25%;pointer-events:none}
+body.conbg #bg::after{content:'';position:absolute;inset:0;background:linear-gradient(rgba(255,247,237,.15),rgba(255,247,237,.55) 45%,rgba(255,247,237,.8))}
+main{position:relative;z-index:1}
+body.conbg header{background:linear-gradient(90deg,rgba(234,88,12,.88),rgba(217,119,6,.82));backdrop-filter:blur(6px)}
+body.conbg .card,body.conbg .week,body.conbg .ing{background:rgba(255,255,255,.88);backdrop-filter:blur(4px)}
+body.conbg .today-box{background:linear-gradient(135deg,rgba(234,88,12,.9),rgba(245,158,11,.85));box-shadow:0 4px 14px #0003}
+body.conbg nav{background:rgba(255,255,255,.92);backdrop-filter:blur(6px)}
+body.conbg #v-tengo>p,body.conbg .empty-msg{background:rgba(255,247,237,.85);border-radius:12px;padding:8px}
+.modo{display:flex;background:rgba(255,255,255,.25);border-radius:20px;padding:3px}.modo button{border:none;background:none;color:#fff;font-size:15px;font-weight:600;padding:6px 12px;border-radius:16px}.modo button.on{background:#fff;color:#ea580c}
+.empty-msg{text-align:center;color:#9a6b44;padding:40px 10px}
+.cook{position:fixed;inset:0;z-index:30;background:#1c1208;color:#fff7ed;display:flex;flex-direction:column}
+.cook-top{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;gap:8px}
+.cook-top b{font-size:15px;opacity:.85}
+.cook-body{flex:1;overflow:auto;padding:10px 22px;font-size:30px;line-height:1.35;display:flex;flex-direction:column;justify-content:center}
+.cook-body small{font-size:16px;color:#fdba74;display:block;margin-bottom:10px;letter-spacing:.5px}
+.cook-nav{display:flex;gap:10px;padding:12px}
+.cook-nav button{flex:1;padding:22px 8px;font-size:22px;border:none;border-radius:16px;font-weight:700}
+.cook-nav button:disabled{opacity:.3}
+.timers{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px}
+.timer{background:#f97316;color:#fff;border-radius:20px;padding:8px 14px;font-size:18px;font-weight:700;border:none;margin:2px 0}
+.timer.done{background:#dc2626;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.45}}
+.stepper{display:flex;align-items:center;gap:12px;justify-content:center;margin:8px 0 2px}
+.stepper button{width:44px;height:44px;border-radius:50%;border:1px solid #f97316;background:#fff;color:#f97316;font-size:24px}
+.stat{background:#fff;border-radius:14px;padding:12px;margin-bottom:10px}
+body.conbg .stat{background:rgba(255,255,255,.88)}
+.bal{font-size:13px;margin-top:6px;padding:6px 8px;border-radius:8px;background:#fef3c7;color:#92400e;line-height:1.5}
+.bal.ok{background:#dcfce7;color:#166534}
+nav button{font-size:12px;padding:10px 2px}
+</style>
+</head>
+<body>
+<div id="bg"></div>
+<header><div class="modo"><button id="m-des" class="on" onclick="cambiarTipo('des')">🍳 Desayunos</button><button id="m-com" onclick="cambiarTipo('com')">🍲 Comidas</button></div><button class="mini" style="color:#fff" onclick="openMenu()">⋮</button></header>
+<main>
+ <section id="v-hoy"></section>
+ <section id="v-recetas" class="hidden">
+  <input id="buscar" placeholder="🔍 Buscar receta o ingrediente..." oninput="renderRecetas()">
+  <div class="chips" id="filtros"></div>
+  <div id="lista"></div>
+ </section>
+ <section id="v-tengo" class="hidden">
+  <p style="margin:4px 0 10px;color:#9a6b44">Toca los ingredientes que tienes en casa y te propongo <span id="tengo-txt">un desayuno</span> 👇</p>
+  <div class="ings" id="ings"></div>
+  <div class="row" style="margin:10px 0"><button class="btn sec" onclick="selIng.clear();renderTengo()">Limpiar</button></div>
+  <div id="propuestas"></div>
+ </section>
+ <section id="v-cal" class="hidden">
+  <div class="row" style="margin-bottom:10px">
+   <button class="btn sec" onclick="cambiarSemanas(-1)">◀ Antes</button>
+   <button class="btn sec" onclick="cambiarSemanas(1)">Después ▶</button>
+  </div>
+  <button class="btn" style="margin-bottom:12px" onclick="autollenar()">🎲 Llenar días vacíos al azar</button>
+  <div id="semanas"></div>
+ </section>
+ <section id="v-resumen" class="hidden"></section>
+</main>
+<button class="fab" id="fab" onclick="editar()">+</button>
+<nav>
+ <button id="n-hoy" class="on" onclick="ver('hoy')"><span>☀️</span>Hoy</button>
+ <button id="n-recetas" onclick="ver('recetas')"><span>📖</span>Recetas</button>
+ <button id="n-tengo" onclick="ver('tengo')"><span>🧺</span>¿Qué tengo?</button>
+ <button id="n-cal" onclick="ver('cal')"><span>📅</span>Calendario</button>
+<button id="n-resumen" onclick="ver('resumen')"><span>📊</span>Resumen</button>
+</nav>
+<div id="cook" class="cook hidden"></div>
+<div id="modal" class="modal hidden" onclick="if(event.target===this)cerrar()"><div class="sheet" id="sheet"></div></div>
+<input type="file" id="importFile" accept=".json" class="hidden" onchange="importar(this)">
+
+<script>
+function mostrarError(e){const d=document.createElement('div');d.style.cssText='position:fixed;top:0;left:0;right:0;background:#b91c1c;color:#fff;padding:8px;font-size:12px;z-index:99';d.textContent='Error: '+(e&&e.message||e);document.body.appendChild(d)}
+window.addEventListener('error',e=>mostrarError(e.error||e.message));
+
+// ---------- Almacenamiento (IndexedDB, aguanta fotos) ----------
+let db, recetas=[], plan={}, offset=0, filtro='';
+// ---------- Desayunos / Comidas ----------
+let tipo=lsGet('des_tipo')||'des';
+const TXT={des:{t:'Desayunos',Uno:'Desayuno',uno:'desayuno',un:'un desayuno',uno1:'uno',sin:'Sin desayuno planeado',elegir:'Elegir desayuno…',ico:'🥞',ej:'Ej. Hot cakes de plátano'},
+ com:{t:'Comidas',Uno:'Comida',uno:'comida',un:'una comida',uno1:'una',sin:'Sin comida planeada',elegir:'Elegir comida…',ico:'🍲',ej:'Ej. Sopa de fideo'}};
+const W=()=>TXT[tipo];
+const tipoDe=r=>r.tipo||'des';
+const lista=()=>recetas.filter(r=>tipoDe(r)===tipo);
+const pk=k=>tipo==='com'?k+'|c':k;
+function cambiarTipo(t){tipo=t;lsSet('des_tipo',t);filtro='';selIng.clear();render()}
+const DIAS=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+const MESES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+// Si IndexedDB no está disponible (p. ej. vista previa), se usa localStorage o memoria
+let modoMem=false, memR={};
+function abrirDB(){return new Promise(r=>{setTimeout(()=>{if(!db){modoMem=true;r()}},1500);try{const q=indexedDB.open('desayunos',1);
+ q.onupgradeneeded=e=>{const d=e.target.result;d.createObjectStore('recetas',{keyPath:'id'});d.createObjectStore('plan')};
+ q.onsuccess=e=>{db=e.target.result;r()};q.onerror=q.onblocked=()=>{modoMem=true;r()}}catch(e){modoMem=true;r()}})}
+function lsGet(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function memInit(){if(!memR.__ok){memR=lsGet('des_recetas')||{};memR.__ok=1}}
+function memSave(){const c={...memR};delete c.__ok;lsSet('des_recetas',c)}
+function tx(s,m='readonly'){return db.transaction(s,m).objectStore(s)}
+function req(fn){return new Promise(r=>{try{const q=fn();q.onsuccess=()=>r(q.result);q.onerror=()=>r(undefined)}catch(e){r(undefined)}})}
+async function all(s){if(modoMem){memInit();return Object.entries(memR).filter(([k])=>k!=='__ok').map(([,v])=>v)}return (await req(()=>tx(s).getAll()))||[]}
+async function guardarReceta(x,sinc){if(!sinc){x.u=Date.now();programar()}if(modoMem){memInit();memR[x.id]=x;memSave();return}await req(()=>tx('recetas','readwrite').put(x))}
+async function borrarRecetaDB(id,sinc){if(!sinc){const tb=lsGet('des_tomb')||{};tb[id]=Date.now();lsSet('des_tomb',tb);programar()}if(modoMem){memInit();delete memR[id];memSave();return}await req(()=>tx('recetas','readwrite').delete(id))}
+async function guardarPlanRaw(){if(modoMem){lsSet('des_plan',plan);return}await req(()=>tx('plan','readwrite').put(plan,'plan'))}
+async function guardarPlan(){const pu=lsGet('des_planu')||{},now=Date.now();let ch=false;
+ for(const k of new Set([...Object.keys(plan),...Object.keys(planPrev)]))if(plan[k]!==planPrev[k]){pu[k]=now;ch=true}
+ if(ch){lsSet('des_planu',pu);programar()}planPrev={...plan};await guardarPlanRaw()}
+async function cargar(){recetas=await all('recetas');const p=modoMem?lsGet('des_plan'):await req(()=>tx('plan').get('plan'));plan=p||{};planPrev={...plan}}
+
+// ---------- Utilidades ----------
+const $=id=>document.getElementById(id);
+const esc=s=>(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const R=id=>recetas.find(r=>r.id===id);
+function foto(r,cls=''){return r&&r.foto?`<img class="${cls}" src="${r.foto}">`:`<div class="ph">${W().ico}</div>`}
+function lunes(d){d=new Date(d);d.setHours(0,0,0,0);const w=(d.getDay()+6)%7;d.setDate(d.getDate()-w);return d}
+
+// ---------- Navegación ----------
+function ver(v){vistaAct=v;try{aplicarFondo()}catch(e){}['hoy','recetas','tengo','cal','resumen'].forEach(x=>{$('v-'+x).classList.toggle('hidden',x!==v);$('n-'+x).classList.toggle('on',x===v)});
+ $('fab').classList.toggle('hidden',v!=='recetas');render()}
+function render(){$('m-des').classList.toggle('on',tipo==='des');$('m-com').classList.toggle('on',tipo==='com');$('tengo-txt').textContent=W().un;document.title=W().t;renderHoy();renderRecetas();renderTengo();renderCal();renderResumen()}
+function cerrar(){$('modal').classList.add('hidden')}
+function modal(html){$('sheet').innerHTML=html;$('modal').classList.remove('hidden');$('sheet').scrollTop=0}
+
+// ---------- Hoy ----------
+function renderHoy(){
+ const hoy=new Date(),man=new Date();man.setDate(man.getDate()+1);
+ const bloque=(d,t)=>{const r=R(plan[pk(key(d))]);return `<div class="today-box" onclick="${r?`detalle('${r.id}')`:`elegir('${key(d)}')`}">
+  <small>${t} · ${DIAS[d.getDay()]} ${d.getDate()} ${MESES[d.getMonth()]}</small>
+  <h2>${r?esc(r.nombre):W().sin}</h2>
+  <small>${r?(r.tiempo?'⏱ '+r.tiempo+' min · ':'')+'Toca para ver la receta':'Toca para elegir '+W().uno1}</small></div>`};
+ $('v-hoy').innerHTML=lista().length?bloque(hoy,'HOY')+bloque(man,'MAÑANA')+
+  `<button class="btn sec" onclick="sorpresa()">🎲 ¿No sabes qué hacer? Sugiéreme uno</button>`:
+  `<div class="empty-msg"><div style="font-size:60px">${W().ico}</div><p>¡Bienvenida! Empieza agregando tus primeras recetas de ${W().uno}.</p><br>
+   <button class="btn" onclick="ver('recetas');editar()">+ Agregar primera receta</button></div>`;
+}
+function sorpresa(){if(!lista().length)return;detalle(pick(lista()).id)}
+
+// ---------- Recetas ----------
+function renderRecetas(){
+ const tags=[...new Set(lista().flatMap(r=>r.etiquetas||[]))].sort();
+ $('filtros').innerHTML=tags.map(t=>`<button class="${filtro===t?'on':''}" onclick="filtro=filtro==='${esc(t)}'?'':'${esc(t)}';renderRecetas()">${esc(t)}</button>`).join('');
+ const q=($('buscar').value||'').toLowerCase();
+ const l=lista().filter(r=>(!filtro||(r.etiquetas||[]).includes(filtro))&&(!q||(r.nombre+' '+r.ingredientes).toLowerCase().includes(q)))
+  .sort((a,b)=>a.nombre.localeCompare(b.nombre));
+ $('lista').innerHTML=l.length?l.map(r=>`<div class="card" onclick="detalle('${r.id}')">${foto(r)}<div>
+  <div class="t">${esc(r.nombre)} ${estrella(r)}</div><small>${r.tiempo?'⏱ '+r.tiempo+' min':''}${(r.si||r.no)?` · 👍${r.si||0} 👎${r.no||0}`:''}</small><div>${(r.etiquetas||[]).map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div></div></div>`).join('')
+  :`<div class="empty-msg">${lista().length?'No hay recetas con ese filtro':'Aún no hay recetas. Toca <b>+</b> para agregar una.'}</div>`;
+}
+function detalle(id){const r=R(id);if(!r)return;
+ const veces=Object.values(plan).filter(x=>x===id).length;
+ modal(`${r.foto?`<img class="hero" src="${r.foto}">`:''}<h2>${esc(r.nombre)}</h2>
+ <small>${r.tiempo?'⏱ '+r.tiempo+' min · ':''}Planeada ${veces} ${veces===1?'vez':'veces'}</small>
+ <div>${(r.etiquetas||[]).map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>
+ <div class="today-box" style="margin-top:12px;text-align:center">
+  <small>¿Le gustó a tu hijo?</small>
+  <div class="row" style="margin-top:8px"><button class="btn" style="background:#fff;color:#16a34a;font-size:22px" onclick="calificar('${id}',1)">👍 ${r.si||0}</button>
+  <button class="btn" style="background:#fff;color:#dc2626;font-size:22px" onclick="calificar('${id}',-1)">👎 ${r.no||0}</button></div></div>
+ <button class="btn" style="margin-top:12px" onclick="cocinar('${id}')">👩‍🍳 Modo cocina</button>
+ <h2 class="sec">🧺 Ingredientes</h2><div class="stepper"><button onclick="porc('${id}',-1)">−</button><b id="porc-n">Para ${pers(r)} ${pers(r)===1?'persona':'personas'}</b><button onclick="porc('${id}',1)">+</button></div>
+ <small style="display:block;text-align:center;margin-bottom:6px">Receta original: para ${base(r)}</small>
+ <pre id="ing-txt">${esc(escalar(r.ingredientes,pers(r)/base(r)))||'—'}</pre>
+ <h2 class="sec">👩‍🍳 Preparación</h2><pre>${esc(r.pasos)||'—'}</pre><br>
+ <div class="row"><button class="btn sec" onclick="editar('${id}')">✏️ Editar</button><button class="btn sec" onclick="cerrar()">Cerrar</button></div>`)}
+function editar(id){const r=id?R(id):{nombre:'',ingredientes:'',pasos:'',tiempo:'',etiquetas:[],foto:'',tipo:tipo};
+ window._foto=r.foto||'';
+ modal(`<h2>${id?'Editar':'Nueva'} receta</h2><br>
+ <button class="btn sec" style="margin-bottom:10px" onclick="pegarReceta()">📋 Pegar receta (de una página o WhatsApp)</button>
+ <div id="f-pegar" class="hidden"><textarea id="f-texto" style="min-height:160px" placeholder="Pega aquí la receta completa…"></textarea>
+ <div class="row"><button class="btn" onclick="acomodar()">✨ Acomodar</button><button class="btn sec" onclick="$('f-pegar').classList.add('hidden')">Cancelar</button></div><br></div>
+ <label>Nombre *</label><input id="f-nombre" value="${esc(r.nombre)}" placeholder="${W().ej}">
+ <label>Tipo</label><select id="f-tipo"><option value="des" ${tipoDe(r)==='des'?'selected':''}>🍳 Desayuno</option><option value="com" ${tipoDe(r)==='com'?'selected':''}>🍲 Comida</option></select>
+ <label>Foto</label><div id="f-prev">${r.foto?`<img class="hero" src="${r.foto}">`:''}</div>
+ <input type="file" accept="image/*" onchange="leerFoto(this)">
+ <label>Tiempo de preparación (minutos)</label><input id="f-tiempo" type="number" inputmode="numeric" value="${esc(String(r.tiempo||''))}" placeholder="15">
+ <label>¿Para cuántas personas es la receta?</label><input id="f-porc" type="number" inputmode="numeric" value="${esc(String(r.porciones||''))}" placeholder="${tipoDe(r)==='com'?4:2}">
+ <label>Etiquetas (separadas por coma)</label><input id="f-tags" value="${esc((r.etiquetas||[]).join(', '))}" placeholder="rápido, dulce, favorito">
+ <label>Ingredientes (uno por línea)</label><textarea id="f-ing" placeholder="2 huevos&#10;1 plátano">${esc(r.ingredientes)}</textarea>
+ <label>Pasos de preparación</label><textarea id="f-pasos" placeholder="1. Batir los huevos...">${esc(r.pasos)}</textarea>
+ <button class="btn" onclick="guardar('${id||''}')">💾 Guardar</button>
+ ${id?`<button class="btn del" onclick="borrar('${id}')">🗑 Eliminar receta</button>`:''}
+ <button class="btn sec" onclick="cerrar()">Cancelar</button>`)}
+function leerFoto(inp){const f=inp.files[0];if(!f)return;const rd=new FileReader();
+ rd.onload=e=>{const img=new Image();img.onload=()=>{const M=900,s=Math.min(1,M/Math.max(img.width,img.height));
+  const c=document.createElement('canvas');c.width=img.width*s;c.height=img.height*s;c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+  window._foto=c.toDataURL('image/jpeg',0.75);$('f-prev').innerHTML=`<img class="hero" src="${window._foto}">`};img.src=e.target.result};rd.readAsDataURL(f)}
+async function guardar(id){const nombre=$('f-nombre').value.trim();if(!nombre){alert('Ponle un nombre a la receta');return}
+ const prev=id?R(id)||{}:{};const r={...prev,id:id||Date.now().toString(36)+Math.random().toString(36).slice(2,6),nombre,foto:window._foto,
+  tiempo:$('f-tiempo').value,etiquetas:$('f-tags').value.split(',').map(t=>t.trim().toLowerCase()).filter(Boolean),
+  ingredientes:$('f-ing').value,pasos:$('f-pasos').value,tipo:$('f-tipo').value,porciones:$('f-porc').value};
+ await guardarReceta(r);await cargar();cerrar();render();detalle(r.id)}
+async function borrar(id){if(!confirm('¿Eliminar esta receta? También se quitará del calendario.'))return;
+ await borrarRecetaDB(id);for(const k in plan)if(plan[k]===id)delete plan[k];await guardarPlan();await cargar();cerrar();render()}
+
+// ---------- Calendario (4 semanas visibles) ----------
+function cambiarSemanas(n){offset+=n*4;renderCal()}
+function renderCal(){const ini=lunes(new Date());ini.setDate(ini.getDate()+offset*7);const hoy=key(new Date());let h='';
+ for(let w=0;w<4;w++){const l=new Date(ini);l.setDate(l.getDate()+w*7);const fin=new Date(l);fin.setDate(fin.getDate()+6);
+  h+=`<div class="week"><h3>Semana del ${l.getDate()} ${MESES[l.getMonth()]} al ${fin.getDate()} ${MESES[fin.getMonth()]}</h3>`;
+  for(let i=0;i<7;i++){const d=new Date(l);d.setDate(d.getDate()+i);const k=key(d),r=R(plan[pk(k)]);
+   h+=`<div class="day ${k===hoy?'today':''}"><div class="d">${DIAS[d.getDay()]}<b>${d.getDate()}</b></div>
+   <div class="r ${r?'':'empty'}" onclick="${r?`detalle('${r.id}')`:`elegir('${k}')`}">${r?esc(r.nombre):W().elegir}</div>
+   <button class="mini" onclick="elegir('${k}')">✏️</button>${r?`<button class="mini" onclick="quitar('${k}')">✖️</button>`:''}</div>`}
+  h+=balHTML(l)+'</div>'}
+ $('semanas').innerHTML=h}
+function elegir(k){if(!lista().length){alert('Primero agrega algunas recetas de '+W().uno);ver('recetas');return}
+ const [y,m,d]=k.split('-').map(Number),f=new Date(y,m-1,d);
+ const l=[...lista()].sort((a,b)=>a.nombre.localeCompare(b.nombre));
+ modal(`<h2>${W().Uno} del ${DIAS[f.getDay()]} ${d} ${MESES[m-1]}</h2><br>
+ <button class="btn sec" style="margin-bottom:10px" onclick="asignar('${k}',azar('${k}'))">🎲 Elegir al azar</button>
+ ${l.map(r=>`<div class="card" onclick="asignar('${k}','${r.id}')">${foto(r)}<div><div class="t">${esc(r.nombre)}</div><small>${r.tiempo?'⏱ '+r.tiempo+' min':''}</small></div></div>`).join('')}`)}
+// Al azar evitando repetir lo de los 3 días anteriores
+// ---------- ¿Qué tengo? (ingredientes con íconos) ----------
+const INGS=[
+['🥚','Huevo',['huevo']],['🥛','Leche',['leche']],['🍞','Pan',['pan','bolillo']],['🌮','Tortilla',['tortilla','totopo']],
+['🧀','Queso',['queso']],['🥓','Jamón',['jamón','jamon']],['🍌','Plátano',['plátano','platano']],['🍓','Fresas',['fresa']],
+['🍎','Manzana',['manzana']],['🍉','Fruta',['papaya','melón','melon','sandía','sandia','fruta']],['🥣','Avena',['avena']],['🌾','Harina',['harina']],
+['🍯','Miel',['miel']],['🧈','Mantequilla',['mantequilla']],['🥜','Cacahuate',['cacahuate']],['🍦','Yogurt',['yogurt','yogur']],
+['🫘','Frijoles',['frijol']],['🍗','Pollo',['pollo']],['🌶️','Salsa',['salsa','pico de gallo']],['🥑','Aguacate',['aguacate']],
+['🍅','Jitomate',['jitomate','tomate']],['🥣','Granola',['granola']],['🍫','Chocolate',['chocolate','cocoa']],['🍋','Limón',['limón','limon']],
+['🍚','Arroz',['arroz']],['🥩','Carne',['carne','bistec','molida']],['🐖','Cerdo',['cerdo','puerco','chuleta']],['🐟','Pescado',['pescado','atún','atun','filete']],
+['🍝','Pasta',['pasta','fideo','espagueti','coditos']],['🥔','Papa',['papas','papa ']],['🧅','Cebolla',['cebolla']],['🥕','Zanahoria',['zanahoria']],
+['🥬','Verduras',['calabac','chayote','lechuga','verdura','brócoli','brocoli','ejote']],['🌶️','Chile',['chile','chipotle','poblano']],['🌽','Elote',['elote','maíz','maiz']],['🧄','Ajo',['ajo']]
+];
+let custom=lsGet('des_ings')||[];
+function ALL(){return INGS.concat(custom)}
+function guardarCustom(){lsSet('des_ings',custom);lsSet('des_ingsu',Date.now());programar()}
+const EMOJIS='🥚🥛🍞🥐🥯🥖🧇🥞🌮🌯🫓🧀🥓🌭🍖🍗🥩🐟🍤🍌🍓🍎🍐🍊🍋🍉🍇🍍🥭🥝🍑🍒🫐🥥🥑🍅🥕🌽🥒🥬🥦🧅🧄🥔🍠🍄🫘🥜🌰🍯🧈🥣🍚🍝🍫🍪🍩🧁🍰🥤🧃☕🍵🫖🧂🌶️🍦🥄'.match(/\p{Extended_Pictographic}\uFE0F?/gu);
+function nuevoIng(){window._emo='🍽️';
+ modal(`<h2>Nuevo ingrediente</h2><br>
+ <label>Nombre *</label><input id="ni-nombre" placeholder="Ej. Chorizo">
+ <label>Ícono</label><div id="ni-emo" style="font-size:44px;text-align:center;margin:4px 0">🍽️</div>
+ <div style="display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin-bottom:12px">${EMOJIS.map(e=>`<button class="mini" style="font-size:26px" onclick="window._emo='${e}';$('ni-emo').textContent='${e}'">${e}</button>`).join('')}</div>
+ <label>Otras palabras para encontrarlo en recetas (opcional, separadas por coma)</label><input id="ni-kw" placeholder="Ej. longaniza">
+ <button class="btn" onclick="guardarIng()">💾 Guardar</button>
+ ${custom.length?'<h2 class="sec">Mis ingredientes</h2>'+custom.map((c,i)=>`<div class="card"><div class="ph">${c[0]}</div><div class="t" style="flex:1">${esc(c[1])}</div><button class="mini" onclick="borrarIng(${i})">🗑</button></div>`).join(''):''}
+ <button class="btn sec" onclick="cerrar()">Cancelar</button>`)}
+function guardarIng(){const n=$('ni-nombre').value.trim();if(!n){alert('Ponle un nombre');return}
+ const kw=[n.toLowerCase(),...$('ni-kw').value.split(',').map(s=>s.trim().toLowerCase()).filter(Boolean)];
+ custom.push([window._emo,n,kw]);guardarCustom();cerrar();renderTengo()}
+function borrarIng(i){if(!confirm('¿Quitar este ingrediente?'))return;custom.splice(i,1);guardarCustom();selIng.clear();cerrar();renderTengo()}
+const selIng=new Set();
+function toggleIng(i){selIng.has(i)?selIng.delete(i):selIng.add(i);renderTengo()}
+function ingsDe(r){const t=(r.ingredientes||'').toLowerCase();return ALL().map((x,i)=>x[2].some(k=>t.includes(k))?i:-1).filter(i=>i>=0)}
+function renderTengo(){
+ $('ings').innerHTML=ALL().map((x,i)=>`<div class="ing ${selIng.has(i)?'on':''}" onclick="toggleIng(${i})"><span>${x[0]}</span>${esc(x[1])}</div>`).join('')+'<div class="ing" style="border-style:dashed" onclick="nuevoIng()"><span>➕</span>Agregar</div>';
+ if(!selIng.size){$('propuestas').innerHTML='';return}
+ const res=lista().map(r=>{const n=ingsDe(r);const tiene=n.filter(i=>selIng.has(i));const falta=n.filter(i=>!selIng.has(i));return {r,tiene,falta}})
+  .filter(x=>x.tiene.length).sort((a,b)=>(a.falta.length-b.falta.length)||(b.tiene.length-a.tiene.length)||(puntaje(b.r)-puntaje(a.r)));
+ if(!res.length){$('propuestas').innerHTML='<div class="empty-msg">No encontré recetas con esos ingredientes 🤔<br>Prueba seleccionando otros.</div>';return}
+ const top=res[0];
+ $('propuestas').innerHTML=`<div class="today-box" onclick="detalle('${top.r.id}')"><small>TE PROPONGO</small><h2>${esc(top.r.nombre)} ${estrella(top.r)}</h2>
+  <small>${top.falta.length?'Te falta: '+top.falta.map(i=>ALL()[i][0]+' '+ALL()[i][1]).join(', '):'¡Tienes todo! ✅'}</small></div>
+  ${res.length>1?'<h2 class="sec">Otras opciones</h2>':''}`+
+  res.slice(1,8).map(x=>`<div class="card" onclick="detalle('${x.r.id}')">${foto(x.r)}<div><div class="t">${esc(x.r.nombre)} ${estrella(x.r)}</div>
+  <div class="match">${x.tiene.map(i=>ALL()[i][0]).join(' ')} ${x.falta.length?'<span style="color:#b45309">· falta '+x.falta.map(i=>ALL()[i][0]).join(' ')+'</span>':'✅'}</div></div></div>`).join('');
+}
+// ---------- Calificaciones ----------
+function puntaje(r){return (r.si||0)-(r.no||0)}
+function estrella(r){const p=puntaje(r);return p>=2?'⭐':p<=-2?'😕':''}
+async function calificar(id,v){const r=R(id);if(!r)return;if(v>0)r.si=(r.si||0)+1;else r.no=(r.no||0)+1;
+ await guardarReceta(r);await cargar();render();detalle(id)}
+// Peso para el azar: favoritas salen más, las que no le gustan casi nunca
+function peso(r){const p=puntaje(r);return p>=2?3:p>=1?2:p<=-2?0.2:p<0?0.6:1}
+function pick(pool){const t=pool.reduce((s,r)=>s+peso(r),0);let x=Math.random()*t;for(const r of pool){x-=peso(r);if(x<=0)return r}return pool[pool.length-1]}
+function azar(k){const [y,m,d]=k.split('-').map(Number);const evitar=new Set();
+ for(let i=1;i<=3;i++){const p=new Date(y,m-1,d-i);evitar.add(plan[pk(key(p))])}
+ const ops=lista().filter(r=>!evitar.has(r.id));const pool=ops.length?ops:lista();return pick(pool).id}
+async function asignar(k,id){plan[pk(k)]=id;await guardarPlan();cerrar();render()}
+async function quitar(k){delete plan[pk(k)];await guardarPlan();render()}
+async function autollenar(){if(!lista().length){alert('Primero agrega recetas de '+W().uno);return}
+ const ini=lunes(new Date());ini.setDate(ini.getDate()+offset*7);let n=0;
+ for(let i=0;i<28;i++){const d=new Date(ini);d.setDate(d.getDate()+i);const k=key(d);if(!plan[pk(k)]){plan[pk(k)]=azar(k);n++}}
+ await guardarPlan();render();alert(n?`Se llenaron ${n} días 🎉`:'No había días vacíos')}
+
+// ---------- Mis fondos (solo en este teléfono) ----------
+let fondos=[],cfgF={},vistaAct='hoy';
+const FONDOS_BASE=[{"src": "fondos/fondo1.jpg"}, {"src": "fondos/fondo2.jpg"}, {"src": "fondos/fondo3.jpg"}, {"src": "fondos/fondo4.jpg"}, {"src": "fondos/fondo5.jpg"}, {"src": "fondos/fondo6.jpg"}, {"src": "fondos/fondo7.jpg"}, {"src": "fondos/fondo8.jpg"}, {"src": "fondos/fondo9.jpg"}];
+const CFG_BASE={"hoy": "auto", "recetas": "3", "tengo": "8", "cal": "6"};
+async function cargarFondos(){const v=modoMem?lsGet('des_fondos'):await req(()=>tx('plan').get('fondos'));if(!v){fondos=FONDOS_BASE.slice();cfgF={...CFG_BASE};return}fondos=v.lista||[];cfgF=v.cfg||{}}
+async function guardarFondos(){const v={lista:fondos,cfg:cfgF};if(modoMem)lsSet('des_fondos',v);else await req(()=>tx('plan','readwrite').put(v,'fondos'))}
+const SECS=[['hoy','☀️ Hoy'],['recetas','📖 Recetas'],['tengo','🧺 ¿Qué tengo?'],['cal','📅 Calendario'],['resumen','📊 Resumen']];
+function aplicarFondo(){const bg=$('bg');const c=cfgF[vistaAct]??'auto';
+ if(!fondos.length||c==='none'){bg.style.backgroundImage='';document.body.classList.remove('conbg');return}
+ let i;if(c==='auto'){const d=new Date();const n=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5);i=(n+SECS.findIndex(s=>s[0]===vistaAct))%fondos.length}else i=Math.min(+c,fondos.length-1);
+ bg.style.backgroundImage='url('+fondos[i].src+')';document.body.classList.add('conbg')}
+function opcionesF(k){const c=String(cfgF[k]??'auto');return [['auto','🔄 Cambia cada día'],['none','Sin fondo'],...fondos.map((f,i)=>[String(i),'Imagen '+(i+1)])].map(([v,t])=>'<option value="'+v+'" '+(v===c?'selected':'')+'>'+t+'</option>').join('')}
+function menuFondos(){modal(`<h2>🖼️ Mis fondos</h2><p style="font-size:13px;color:#9a6b44;margin:6px 0 10px">Elige imágenes de tu galería. Se guardan solo en este teléfono.</p>
+ <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">${fondos.map((f,i)=>`<div style="position:relative"><img src="${f.src}" style="width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:10px;display:block"><div style="position:absolute;bottom:4px;left:6px;color:#fff;font-weight:700;text-shadow:0 1px 3px #000">${i+1}</div><button class="mini" style="position:absolute;top:4px;right:4px;background:#fff;border-radius:50%;width:32px;height:32px" onclick="borrarFondo(${i})">🗑</button></div>`).join('')}
+ <label class="ing" style="display:flex;flex-direction:column;justify-content:center;aspect-ratio:9/16;border-style:dashed"><span>➕</span>Agregar<input type="file" accept="image/*" multiple style="display:none" onchange="agregarFondos(this)"></label></div>
+ ${fondos.length?'<h2 class="sec">Fondo de cada sección</h2>'+SECS.map(([k,n])=>'<label>'+n+'</label><select onchange="cfgF[\''+k+'\']=this.value;guardarFondos();aplicarFondo()">'+opcionesF(k)+'</select>').join(''):''}
+ <button class="btn sec" onclick="fondosOriginales()">↩️ Volver a los fondos originales</button>
+ <button class="btn sec" onclick="cerrar()">Cerrar</button>`)}
+async function fondosOriginales(){fondos=FONDOS_BASE.slice();cfgF={...CFG_BASE};await guardarFondos();aplicarFondo();menuFondos()}
+function reducir(f){return new Promise(r=>{const rd=new FileReader();rd.onload=e=>{const img=new Image();img.onload=()=>{const M=1400,s=Math.min(1,M/Math.max(img.width,img.height));
+ const c=document.createElement('canvas');c.width=img.width*s;c.height=img.height*s;c.getContext('2d').drawImage(img,0,0,c.width,c.height);r(c.toDataURL('image/jpeg',0.82))};img.onerror=()=>r(null);img.src=e.target.result};rd.readAsDataURL(f)})}
+async function agregarFondos(inp){for(const f of inp.files){const s=await reducir(f);if(s)fondos.push({src:s})}await guardarFondos();aplicarFondo();menuFondos()}
+async function borrarFondo(i){if(!confirm('¿Quitar esta imagen?'))return;fondos.splice(i,1);
+ for(const k in cfgF){const v=cfgF[k];if(v!=='auto'&&v!=='none'){if(+v===i)cfgF[k]='auto';else if(+v>i)cfgF[k]=String(v-1)}}
+ await guardarFondos();aplicarFondo();menuFondos()}
+
+// ---------- Porciones ----------
+const porcSel={};
+const base=r=>Math.max(1,+r.porciones||(tipoDe(r)==='com'?4:2));
+const pers=r=>porcSel[r.id]||base(r);
+const UF={'½':.5,'¼':.25,'¾':.75,'⅓':1/3,'⅔':2/3};
+function num(s){let t=0;for(const p of s.trim().replace(',','.').split(/\s+/)){if(UF[p]!=null)t+=UF[p];else if(p.includes('/')){const[a,b]=p.split('/');t+=(+a)/(+b||1)}else{const m=p.match(/^(\d+(?:\.\d+)?)([½¼¾⅓⅔])?$/);if(m)t+=+m[1]+(m[2]?UF[m[2]]:0)}}return t}
+function fmt(x){if(x>=10)return String(Math.round(x));const e=Math.floor(x),f=x-e;
+ const fr=[[0,''],[.125,'1/8'],[.25,'1/4'],[1/3,'1/3'],[.5,'1/2'],[2/3,'2/3'],[.75,'3/4'],[1,'']];
+ let b=fr[0];for(const c of fr)if(Math.abs(f-c[0])<Math.abs(f-b[0]))b=c;
+ if(Math.abs(f-b[0])>.09)return String(Math.round(x*10)/10);
+ const en=e+(b[0]===1?1:0);return en?(b[1]?en+' '+b[1]:String(en)):(b[1]||String(Math.round(x*10)/10))}
+function escalar(txt,f){if(!txt||Math.abs(f-1)<1e-9)return txt||'';
+ return txt.split('\n').map(l=>l.replace(/^(\s*[-•*]?\s*)((?:\d+\s+)?\d+\/\d+|\d+(?:[.,]\d+)?[½¼¾⅓⅔]?|[½¼¾⅓⅔])/,(m,a,n)=>a+fmt(num(n)*f))).join('\n')}
+function porc(id,d){const r=R(id);if(!r)return;const n=Math.max(1,Math.min(20,pers(r)+d));porcSel[id]=n;
+ $('porc-n').textContent='Para '+n+' '+(n===1?'persona':'personas');$('ing-txt').textContent=escalar(r.ingredientes,n/base(r))||'—'}
+
+// ---------- Pegar receta ----------
+function pegarReceta(){$('f-pegar').classList.remove('hidden');const ta=$('f-texto');
+ try{if(navigator.clipboard&&navigator.clipboard.readText)navigator.clipboard.readText().then(x=>{if(x&&!ta.value)ta.value=x}).catch(()=>{})}catch(e){}
+ try{ta.focus()}catch(e){}}
+const RE_ING=/^(ingredientes?|lo que necesitas|necesitas)\b/i;
+const RE_PAS=/^(modo de preparaci[oó]n|preparaci[oó]n|procedimiento|pasos|instrucciones|elaboraci[oó]n|c[oó]mo se hace)\b/i;
+const RE_UNI=/^(\d+(?:[.,/]\d+)?|[½¼¾⅓⅔])\s*(g|gr|grs|gramos|kg|kilo|kilos|ml|l|lt|litro|litros|taza|tazas|cda|cdas|cdita|cditas|cucharada|cucharadas|cucharadita|cucharaditas|pieza|piezas|pz|diente|dientes|lata|latas|paquete|paquetes|rebanada|rebanadas|pizca|chorrito|manojo|rama|ramas|hoja|hojas|sobre|barra)?\b/i;
+function parsear(txt){
+ const L=txt.replace(/\r/g,'').split('\n').map(s=>s.replace(/[*_~]/g,'').replace(/^[\p{Extended_Pictographic}\uFE0F\u200d\s•·▪◦>-]+/u,'').trim());
+ let nombre='',ing=[],pas=[],zona='',tiempo='',porc='';
+ for(const s of L){if(!s)continue;let m;
+  if((m=s.match(RE_ING))){zona='i';const r=s.slice(m[0].length).replace(/^[\s:.-]+/,'');if(r)ing.push(r);continue}
+  if((m=s.match(RE_PAS))){zona='p';const r=s.slice(m[0].length).replace(/^[\s:.-]+/,'');if(r)pas.push(r);continue}
+  if(/^(tiempo|porciones|rinde|raciones|dificultad|personas)\b/i.test(s)){
+   const mi=s.match(/(\d+)\s*(min|minutos)\b/i),h=s.match(/(\d+(?:[.,]\d+)?)\s*(h|hr|hrs|hora|horas)\b/i),p=s.match(/(\d+)/);
+   if(/^tiempo/i.test(s)){let v=0;if(h)v+=Math.round(parseFloat(h[1].replace(',','.'))*60);if(mi)v+=+mi[1];if(v)tiempo=String(v)}
+   else if(p&&!/^dificultad/i.test(s))porc=p[1];continue}
+  if(zona==='i')ing.push(s);else if(zona==='p')pas.push(s);
+  else if(!nombre)nombre=s;
+  else if(RE_UNI.test(s)&&!/^\d+\s*[.)]\s/.test(s)&&s.length<70)ing.push(s);else pas.push(s)}
+ pas=pas.map((s,i)=>/^\d+\s*[.)-]\s*/.test(s)?s:(i+1)+'. '+s);
+ nombre=nombre.replace(/[\p{Extended_Pictographic}\uFE0F\u200d]/gu,'').trim();return {nombre,ing:ing.join('\n'),pas:pas.join('\n'),tiempo,porc}}
+function acomodar(){const x=$('f-texto').value.trim();if(!x){alert('Pega primero el texto de la receta');return}
+ const p=parsear(x);if(p.nombre&&!$('f-nombre').value.trim())$('f-nombre').value=p.nombre.slice(0,80);
+ if(p.ing)$('f-ing').value=p.ing;if(p.pas)$('f-pasos').value=p.pas;if(p.tiempo)$('f-tiempo').value=p.tiempo;if(p.porc)$('f-porc').value=p.porc;
+ $('f-pegar').classList.add('hidden');
+ alert('Listo ✅ Encontré '+(p.ing?p.ing.split('\n').length:0)+' ingredientes y '+(p.pas?p.pas.split('\n').length:0)+' pasos. Revisa que todo esté bien antes de guardar.')}
+
+// ---------- Modo cocina ----------
+let ck=null,wl=null,ac=null,timers=[],tid=0;
+async function wake(){try{if('wakeLock' in navigator&&!wl){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(ck&&document.visibilityState==='visible')wake()});
+function audio(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}}
+function beep(){if(!ac)return;try{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;g.gain.value=.35;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.35)}catch(e){}}
+function cocinar(id){const r=R(id);if(!r)return;cerrar();audio();
+ ck={r,i:0,f:pers(r)/base(r),pasos:(r.pasos||'').split('\n').map(s=>s.trim()).filter(Boolean).map(s=>s.replace(/^\d+\s*[.)-]\s*/,''))};
+ $('cook').classList.remove('hidden');wake();renderCook()}
+function minutos(s){const out=[];const re=/(\d+(?:[.,]\d+)?)\s*(?:a\s*\d+\s*)?(minutos|minuto|min|horas|hora|hrs|hr|h)\b/gi;let m;
+ while((m=re.exec(s))){let v=parseFloat(m[1].replace(',','.'));if(/^h/i.test(m[2]))v*=60;if(v>0&&v<=600&&!out.includes(v))out.push(v)}return out}
+const fmtMin=m=>m>=60?(Math.floor(m/60)+' h'+(m%60?' '+Math.round(m%60)+' min':'')):m+' min';
+function renderCook(){if(!ck)return;const {r,i,pasos}=ck,n=pasos.length;let b;
+ if(i===0)b=`<small>ANTES DE EMPEZAR · PARA ${pers(r)} ${pers(r)===1?'PERSONA':'PERSONAS'}</small><div style="font-size:24px">${esc(escalar(r.ingredientes,ck.f)||'Sin ingredientes').replace(/\n/g,'<br>')}</div>`;
+ else{const s=pasos[i-1];b=`<small>PASO ${i} DE ${n}</small>${esc(s)}<div style="margin-top:18px">${minutos(s).map(m=>`<button class="timer" onclick="timer(${m},'Paso ${i}')">⏲️ ${fmtMin(m)}</button> `).join('')}</div>`}
+ $('cook').innerHTML=`<div class="cook-top"><b>${esc(r.nombre)}</b><div><button class="timer" style="background:#44403c" onclick="otroTimer()">⏲️ +</button> <button class="timer" style="background:#44403c" onclick="salirCook()">✖ Salir</button></div></div>
+ <div class="timers" id="timers"></div><div class="cook-body">${b}</div>
+ <div class="cook-nav"><button style="background:#44403c;color:#fff" onclick="pasoCook(-1)" ${i===0?'disabled':''}>◀ Atrás</button>
+ <button style="background:#f97316;color:#fff" onclick="pasoCook(1)">${i===0?(n?'Empezar ▶':'✅ ¡Listo!'):i===n?'✅ ¡Listo!':'Siguiente ▶'}</button></div>`;
+ pintarTimers()}
+function pasoCook(d){if(!ck)return;const n=ck.pasos.length;ck.i+=d;if(ck.i<0)ck.i=0;
+ if(ck.i>n){ck.i=n;const id=ck.r.id;if(salirCook())detalle(id);return}renderCook()}
+function salirCook(){if(timers.some(x=>!x.done)&&!confirm('Hay temporizadores corriendo. ¿Salir de todos modos?'))return false;
+ ck=null;timers=[];$('cook').classList.add('hidden');if(wl){try{wl.release()}catch(e){}wl=null}return true}
+function timer(m,txt){audio();timers.push({fin:Date.now()+m*60000,txt,done:false,id:++tid});pintarTimers()}
+function otroTimer(){const v=prompt('¿Cuántos minutos?','10');const m=parseFloat((v||'').replace(',','.'));if(m>0)timer(m,'Temporizador')}
+function quitarTimer(id){const x=timers.find(y=>y.id===id);if(!x)return;if(!x.done&&!confirm('¿Cancelar este temporizador?'))return;timers=timers.filter(y=>y!==x);pintarTimers()}
+function pintarTimers(){const box=$('timers');if(!box||!ck)return;const now=Date.now();
+ box.innerHTML=timers.map(x=>{const s=Math.max(0,Math.round((x.fin-now)/1000));return `<button class="timer ${x.done?'done':''}" onclick="quitarTimer(${x.id})">${x.done?'🔔 ¡Ya! '+esc(x.txt)+' (toca para quitar)':'⏲️ '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0')+' · '+esc(x.txt)}</button>`}).join('')}
+setInterval(()=>{if(!ck||!timers.length)return;const now=Date.now();
+ for(const x of timers)if(!x.done&&now>=x.fin){x.done=true;try{navigator.vibrate&&navigator.vibrate([400,150,400,150,400])}catch(e){}}
+ if(timers.some(x=>x.done&&now-x.fin<60000)&&Math.floor(now/1000)%2===0){beep();setTimeout(beep,450)}
+ pintarTimers()},1000);
+
+// ---------- Balance de la semana ----------
+const VERD=['calabac','zanahoria','lechuga','brócoli','brocoli','espinaca','chayote','ejote','nopal','champi','pepino','chícharo','chicharo','elote','verdura','ensalada','acelga','coliflor','pimiento','aguacate'];
+const FRUT=['plátano','platano','fresa','manzana','papaya','melón','melon','sandía','sandia','fruta','mango','pera','uva','piña','kiwi','naranja','arándano','mora'];
+const PROT=[['🍗','pollo',['pollo','pechuga']],['🥩','carne de res',['carne','bistec','molida']],['🐖','cerdo',['cerdo','puerco','chuleta','chorizo']],['🐟','pescado',['pescado','atún','atun','filete','camarón','camaron']],['🥚','huevo',['huevo']],['🥓','jamón o salchicha',['jamón','jamon','salchicha']]];
+function balance(l){let dias=0,dulce=0,veg=0;const prot={},rp={},out=[];
+ for(let i=0;i<7;i++){const d=new Date(l);d.setDate(d.getDate()+i);const r=R(plan[pk(key(d))]);if(!r)continue;dias++;
+  const x=(r.nombre+' '+(r.ingredientes||'')).toLowerCase();
+  if((r.etiquetas||[]).includes('dulce'))dulce++;
+  if(VERD.some(k=>x.includes(k))||(tipo==='des'&&FRUT.some(k=>x.includes(k))))veg++;
+  for(const [e,n,ks] of PROT)if(ks.some(k=>x.includes(k)))prot[n]=(prot[n]||0)+1;
+  rp[r.id]=(rp[r.id]||0)+1}
+ if(!dias)return null;
+ if(dias<7)out.push('📅 Faltan '+(7-dias)+(7-dias===1?' día':' días')+' por planear');
+ if(dulce>=4)out.push('🍩 '+dulce+' de '+dias+' días son dulces');
+ if(veg<Math.ceil(dias/2))out.push('🥦 Poca '+(tipo==='des'?'fruta o verdura':'verdura')+': solo '+veg+' de '+dias+' días');
+ for(const [e,n] of PROT){const c=prot[n]||0;if(c>=(n==='huevo'?5:4))out.push(e+' Mucho '+n+': '+c+' veces')}
+ for(const id in rp)if(rp[id]>=3)out.push('🔁 '+R(id).nombre+' se repite '+rp[id]+' veces');
+ return out}
+function balHTML(l,full){const b=balance(l);if(b===null)return full?'<small>No hay nada planeado esta semana.</small>':'';
+ return b.length?`<div class="bal">${b.map(esc).join('<br>')}</div>`:'<div class="bal ok">✅ Semana balanceada</div>'}
+
+// ---------- Resumen: lo que más le gusta ----------
+function renderResumen(){const L=lista(),v=$('v-resumen');
+ if(!L.length){v.innerHTML=`<div class="empty-msg">Aún no hay recetas de ${W().uno}.</div>`;return}
+ const hoy=new Date();hoy.setHours(0,0,0,0);const hk=key(hoy),cnt={},ult={};
+ for(const k in plan){if(k.endsWith('|c')!==(tipo==='com'))continue;const d=k.slice(0,10);if(d>hk)continue;const id=plan[k];
+  const [y,m,dd]=d.split('-').map(Number);const dias=Math.round((hoy-new Date(y,m-1,dd))/864e5);
+  if(dias<=30)cnt[id]=(cnt[id]||0)+1;if(ult[id]==null||dias<ult[id])ult[id]=dias}
+ const fila=(r,extra)=>`<div class="card" onclick="detalle('${r.id}')">${foto(r)}<div style="flex:1"><div class="t">${esc(r.nombre)} ${estrella(r)}</div><small>${extra}</small></div></div>`;
+ const votos=r=>`👍${r.si||0} 👎${r.no||0}`;
+ const hace=id=>ult[id]==null?'nunca en el calendario':ult[id]===0?'hoy':ult[id]===1?'ayer':'hace '+ult[id]+' días';
+ const fav=L.filter(r=>puntaje(r)>0).sort((a,b)=>puntaje(b)-puntaje(a)||(b.si||0)-(a.si||0));
+ const no=L.filter(r=>puntaje(r)<0).sort((a,b)=>puntaje(a)-puntaje(b));
+ const rep=L.filter(r=>cnt[r.id]).sort((a,b)=>cnt[b.id]-cnt[a.id]);
+ const olv=fav.filter(r=>ult[r.id]==null||ult[r.id]>=14);
+ const sin=L.filter(r=>!(r.si||r.no));
+ const l=lunes(new Date()),sig=new Date(l);sig.setDate(sig.getDate()+7);
+ const sec=(x,h)=>`<h2 class="sec">${x}</h2>${h}`;
+ v.innerHTML=
+  sec('🥦 Balance de esta semana',`<div class="stat">${balHTML(l,true)}</div>`)+
+  sec('📆 Semana que viene',`<div class="stat">${balHTML(sig,true)}</div>`)+
+  sec('⭐ Sus favoritos',fav.length?fav.slice(0,6).map(r=>fila(r,votos(r)+' · '+hace(r.id))).join(''):'<div class="stat"><small>Todavía no hay favoritos. Califica con 👍 en cada receta.</small></div>')+
+  (olv.length?sec('💡 Le gustan y hace rato que no las haces',olv.slice(0,4).map(r=>fila(r,votos(r)+' · '+hace(r.id))).join('')):'')+
+  (no.length?sec('😕 No le gustan tanto',no.slice(0,6).map(r=>fila(r,votos(r))).join('')):'')+
+  sec('🔁 Lo que más se repitió (últimos 30 días)',rep.length?rep.slice(0,6).map(r=>fila(r,cnt[r.id]+(cnt[r.id]===1?' vez':' veces')+' · la última '+hace(r.id))).join(''):'<div class="stat"><small>Todavía no hay días pasados en el calendario.</small></div>')+
+  sec('🤷 Sin calificar',`<div class="stat"><small>${sin.length} de ${L.length} recetas no tienen 👍 ni 👎 todavía.${sin.length?' Por ejemplo: '+sin.slice(0,3).map(r=>esc(r.nombre)).join(', ')+'.':''}</small></div>`)}
+
+// ---------- Sincronización entre dispositivos ----------
+let planPrev={},syncing=false,syncOtra=false,syncTimer=null,syncEstado='';
+const cfgS=()=>lsGet('des_sync');
+function programar(){if(!cfgS())return;clearTimeout(syncTimer);syncTimer=setTimeout(sync,1500)}
+async function api(op,body,code){const c=code||(cfgS()||{}).code||'';let r;
+ try{r=await fetch('/api/sync?op='+op,{method:body?'POST':'GET',cache:'no-store',headers:{'x-codigo':encodeURIComponent(c),'content-type':'application/json'},body:body?JSON.stringify(body):undefined})}
+ catch(e){throw new Error('Sin conexión a internet')}
+ let j={};try{j=await r.json()}catch(e){}
+ if(!r.ok)throw new Error(j.error||('No se pudo conectar ('+r.status+')'));return j}
+async function marcarSemillas(){if(modoMem){lsSet('des_seed',1);lsSet('des_seedc',1)}else{await req(()=>tx('plan','readwrite').put(1,'seed'));await req(()=>tx('plan','readwrite').put(1,'seedc'))}}
+async function bajarRecetas(ids){for(let i=0;i<ids.length;i+=8){const res=await api('get',{ids:ids.slice(i,i+8)});for(const r of res.recetas||[])await guardarReceta(r,true)}}
+async function subirRecetas(lst){let lote=[],tam=0;
+ for(const r of lst){const s=JSON.stringify(r).length;if(lote.length&&tam+s>3e6){await api('put',{recetas:lote});lote=[];tam=0}lote.push(r);tam+=s}
+ if(lote.length)await api('put',{recetas:lote})}
+async function sync(){const c=cfgS();if(!c)return;if(syncing){syncOtra=true;return}syncing=true;let cambio=false;
+ try{const srv=await api('index');const sr=srv.recetas||{},sp=srv.plan||{};
+  const tomb=lsGet('des_tomb')||{},pu=lsGet('des_planu')||{};
+  const loc={};for(const r of recetas)loc[r.id]=r.u||0;
+  const bajar=[];
+  for(const [id,e] of Object.entries(sr)){const lu=Math.max(loc[id]??-1,tomb[id]??-1);if(e.u<=lu)continue;
+   if(e.del){if(id in loc){await borrarRecetaDB(id,true);cambio=true}tomb[id]=e.u}else{bajar.push(id);delete tomb[id]}}
+  if(bajar.length){await bajarRecetas(bajar);cambio=true}
+  let pc=false;for(const [k,e] of Object.entries(sp)){if(e.u<=(pu[k]||0))continue;if(e.v)plan[k]=e.v;else delete plan[k];pu[k]=e.u;pc=true}
+  if(pc){await guardarPlanRaw();cambio=true}
+  let iu=lsGet('des_ingsu')||0;
+  if(srv.ings&&srv.ings.u>iu){custom=srv.ings.data||[];lsSet('des_ings',custom);iu=srv.ings.u;lsSet('des_ingsu',iu);cambio=true}
+  lsSet('des_tomb',tomb);lsSet('des_planu',pu);
+  if(cambio)await cargar();
+  const subir=recetas.filter(r=>!sr[r.id]||(r.u||0)>sr[r.id].u);
+  for(const id in tomb){const e=sr[id];if(!e||(!e.del&&tomb[id]>e.u))subir.push({id,del:true,u:tomb[id]})}
+  if(subir.length)await subirRecetas(subir);
+  const po={};for(const k in pu)if(pu[k]>((sp[k]||{}).u||0))po[k]={v:plan[k]||null,u:pu[k]};
+  const ip=((!srv.ings&&iu>0)||(srv.ings&&iu>srv.ings.u))?{data:custom,u:iu}:null;
+  if(Object.keys(po).length||ip)await api('put',{plan:po,ings:ip});
+  c.last=Date.now();lsSet('des_sync',c);syncEstado='';
+  if(cambio)render();
+ }catch(e){syncEstado=e.message||String(e)}
+ finally{syncing=false;if(syncOtra){syncOtra=false;setTimeout(sync,300)}}}
+async function bajarTodo(srv){
+ for(const r of [...recetas])await borrarRecetaDB(r.id,true);
+ const sr=srv.recetas||{};await bajarRecetas(Object.keys(sr).filter(id=>!sr[id].del));
+ const tomb={};for(const id in sr)if(sr[id].del)tomb[id]=sr[id].u;
+ plan={};const pu={};for(const [k,e] of Object.entries(srv.plan||{})){pu[k]=e.u;if(e.v)plan[k]=e.v}
+ await guardarPlanRaw();lsSet('des_tomb',tomb);lsSet('des_planu',pu);
+ if(srv.ings){custom=srv.ings.data||[];lsSet('des_ings',custom);lsSet('des_ingsu',srv.ings.u)}else lsSet('des_ingsu',0);
+ await marcarSemillas();await cargar();render()}
+async function conectar(){const code=$('s-code').value.trim();if(code.length<6){alert('El código debe tener al menos 6 caracteres');return}
+ const b=$('s-btn');b.disabled=true;b.textContent='Conectando…';
+ try{const srv=await api('index',null,code);const n=Object.values(srv.recetas||{}).filter(e=>!e.del).length;
+  if(!n){if(!confirm('La nube está vacía. ¿Subir las '+recetas.length+' recetas de este dispositivo?'))return menuSync();
+   const now=Date.now();for(const r of recetas){r.u=now;await guardarReceta(r,true)}
+   const pu={};for(const k in plan)pu[k]=now;lsSet('des_planu',pu);lsSet('des_tomb',{});lsSet('des_ingsu',custom.length?now:0);
+   lsSet('des_sync',{code});await marcarSemillas();await sync()}
+  else{if(!confirm('La nube ya tiene '+n+' recetas. Lo de este dispositivo se va a reemplazar con lo de la nube. ¿Continuar?'))return menuSync();
+   lsSet('des_sync',{code});await bajarTodo(srv);await sync()}
+  if(syncEstado)throw new Error(syncEstado);
+  alert('¡Listo! ☁️ Este dispositivo ya está sincronizado.');menuSync()}
+ catch(e){if(!cfgS()||!cfgS().last)lsSet('des_sync',null);alert('No se pudo conectar: '+(e.message||e));menuSync()}}
+function desconectar(){if(!confirm('¿Desconectar este dispositivo? Las recetas se quedan aquí, pero ya no se actualizarán.'))return;lsSet('des_sync',null);menuSync()}
+function menuSync(){const c=cfgS();
+ modal(c?`<h2>☁️ Sincronización</h2><br><div class="stat">${syncEstado?'⚠️ '+esc(syncEstado):'✅ Conectado'}<br><small>Última sincronización: ${c.last?new Date(c.last).toLocaleString('es-MX',{dateStyle:'short',timeStyle:'short'}):'todavía no'}</small></div>
+ <p style="font-size:13px;color:#9a6b44;margin:6px 0 10px">Recetas, fotos, calificaciones, calendario e ingredientes se comparten con los demás dispositivos. Los fondos son de cada dispositivo.</p>
+ <button class="btn" onclick="sync().then(menuSync)">🔄 Sincronizar ahora</button>
+ <button class="btn del" onclick="desconectar()">Desconectar este dispositivo</button>
+ <button class="btn sec" onclick="cerrar()">Cerrar</button>`
+ :`<h2>☁️ Sincronizar dispositivos</h2>
+ <p style="font-size:13px;color:#9a6b44;margin:6px 0 10px">Escribe el código familiar. Usa el mismo en todos los dispositivos.<br><b>Conecta primero el dispositivo que ya tiene las recetas buenas.</b> Los que conectes después bajan lo que está en la nube.</p>
+ <label>Código familiar</label><input id="s-code" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="El código que pusiste en Netlify">
+ <button class="btn" id="s-btn" onclick="conectar()">Conectar</button>
+ <button class="btn sec" onclick="cerrar()">Cancelar</button>`)}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sync()});
+window.addEventListener('online',()=>sync());
+setInterval(()=>{if(document.visibilityState==='visible')sync()},120000);
+
+// ---------- Respaldo ----------
+function openMenu(){modal(`<h2>Opciones</h2><br>
+ <button class="btn" onclick="menuSync()">☁️ Sincronizar dispositivos${cfgS()?' · conectado':''}</button>
+ <button class="btn" onclick="menuFondos()">🖼️ Mis fondos</button>
+ <button class="btn" onclick="exportar()">📤 Guardar respaldo (archivo)</button>
+ <button class="btn sec" onclick="$('importFile').click()">📥 Restaurar respaldo</button>
+ <p style="margin-top:12px;font-size:13px;color:#9a6b44">${cfgS()?'Tus recetas están sincronizadas en la nube con tus otros dispositivos. Un respaldo de vez en cuando no hace daño.':'Las recetas se guardan solo en este teléfono. Haz un respaldo de vez en cuando por si cambias de teléfono o borras los datos del navegador.'}</p>
+ <button class="btn sec" onclick="cerrar()">Cerrar</button>`)}
+async function exportar(){const b=new Blob([JSON.stringify({recetas,plan,ingredientes:custom,fondos:{lista:fondos,cfg:cfgF}})],{type:'application/json'});const nom='desayunos-respaldo-'+key(new Date())+'.json';
+ try{const f=new File([b],nom,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Respaldo de recetas'});return}}catch(e){if(e&&e.name==='AbortError')return}
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(b);a.download='desayunos-respaldo-'+key(new Date())+'.json';a.click()}
+async function importar(inp){const f=inp.files[0];if(!f)return;try{const d=JSON.parse(await f.text());
+ for(const r of d.recetas||[])await guardarReceta(r);plan={...plan,...(d.plan||{})};if(d.ingredientes){custom=d.ingredientes;guardarCustom()}if(d.fondos){fondos=d.fondos.lista||[];cfgF=d.fondos.cfg||{};await guardarFondos();aplicarFondo()}await guardarPlan();await cargar();cerrar();render();alert('Respaldo restaurado ✅')}
+ catch(e){alert('Archivo no válido')}inp.value=''}
+
+// ---------- Recetas de ejemplo (solo la primera vez) ----------
+const EJEMPLOS=[
+['Hot cakes de plátano',15,'dulce, favorito','1 plátano maduro\n2 huevos\n1/2 taza de harina para hot cakes\n1/4 taza de leche\nMiel o mermelada','1. Machaca el plátano con un tenedor.\n2. Mezcla con huevos, harina y leche.\n3. Cocina porciones pequeñas en sartén con poca mantequilla, 2 min por lado.\n4. Sirve con miel o fruta.'],
+['Huevos revueltos con jamón',10,'salado, rápido, proteína','2 huevos\n2 rebanadas de jamón en cuadritos\nSal al gusto\n1 cdita de mantequilla','1. Derrite la mantequilla y fríe el jamón 1 min.\n2. Agrega los huevos batidos con sal.\n3. Revuelve a fuego bajo hasta que cuajen.\n4. Sirve con pan tostado o tortilla.'],
+['Molletes',15,'salado, horno','1 bolillo\n3 cdas de frijoles refritos\nQueso manchego o Oaxaca rallado\nPico de gallo (opcional)','1. Parte el bolillo a la mitad.\n2. Unta los frijoles y cubre con queso.\n3. Hornea o pon en tostador 8 min hasta que gratine.\n4. Agrega pico de gallo si le gusta.'],
+['Avena con manzana y canela',10,'dulce, rápido, saludable','1/2 taza de avena\n1 taza de leche\n1/2 manzana picada\nCanela\n1 cdita de miel','1. Calienta la leche con la avena y la canela.\n2. Cocina 5 min moviendo.\n3. Agrega la manzana y la miel.\n4. Deja entibiar antes de servir.'],
+['Sincronizadas',10,'salado, rápido','2 tortillas de harina\n1 rebanada de jamón\nQueso manchego','1. Pon queso y jamón entre las dos tortillas.\n2. Calienta en comal 2 min por lado hasta que se derrita el queso.\n3. Corta en triángulos.'],
+['Yogurt con granola y fruta',5,'dulce, rápido, sin cocinar','1 taza de yogurt natural o de vainilla\n1/4 taza de granola\nFresas o plátano en rodajas\nMiel','1. Sirve el yogurt en un vaso.\n2. Agrega la fruta y la granola encima.\n3. Un chorrito de miel.'],
+['Pan francés',15,'dulce, fin de semana','2 rebanadas de pan de caja\n1 huevo\n1/4 taza de leche\nCanela y vainilla\nMantequilla','1. Bate huevo, leche, canela y vainilla.\n2. Remoja el pan por ambos lados.\n3. Dora en sartén con mantequilla 2 min por lado.\n4. Sirve con miel o fruta.'],
+['Quesadillas de queso',8,'salado, rápido, favorito','2 tortillas de maíz o harina\nQueso Oaxaca','1. Calienta la tortilla en el comal.\n2. Pon el queso y dobla.\n3. Voltea hasta que se derrita.'],
+['Chilaquiles suaves',20,'salado, fin de semana','Totopos o tortillas fritas\n1 taza de salsa verde (poco picante)\nCrema\nQueso fresco\nPollo deshebrado (opcional)','1. Calienta la salsa en sartén.\n2. Agrega los totopos y mezcla 1 min.\n3. Sirve con crema, queso y pollo.'],
+['Smoothie de fresa y plátano',5,'dulce, rápido, bebida','1 taza de leche\n5 fresas\n1/2 plátano\n1 cdita de miel\nUnos cubos de hielo','1. Pon todo en la licuadora.\n2. Licúa 1 minuto.\n3. Sirve con popote.'],
+['Huevo estrellado con tortilla',10,'salado, proteína','1 huevo\n1 tortilla\nSal\nAceite','1. Calienta la tortilla.\n2. Fríe el huevo en poco aceite.\n3. Sirve el huevo sobre la tortilla con sal.'],
+['Sándwich de crema de cacahuate',5,'dulce, rápido, sin cocinar','2 rebanadas de pan integral\nCrema de cacahuate\nRodajas de plátano','1. Unta la crema de cacahuate.\n2. Pon el plátano en rodajas.\n3. Cierra y corta en cuadritos.'],
+['Waffles con fruta',15,'dulce, fin de semana','1 taza de harina para hot cakes\n1 huevo\n3/4 taza de leche\nFresas y plátano','1. Mezcla harina, huevo y leche.\n2. Cocina en la wafflera 4 min.\n3. Sirve con fruta picada.'],
+['Burrito de huevo con frijoles',12,'salado, proteína','1 tortilla de harina\n1 huevo revuelto\n2 cdas de frijoles\nQueso','1. Calienta la tortilla.\n2. Unta los frijoles, agrega huevo y queso.\n3. Enrolla y dora un poco en el comal.'],
+['Fruta picada con chamoy suave',5,'rápido, sin cocinar, saludable','Papaya, melón y sandía picados\nLimón\nUn poco de miel o chamoy suave','1. Pica la fruta en cubos.\n2. Agrega limón y un poco de miel.']
+];
+async function sembrar(){
+ const hecho=modoMem?lsGet('des_seed'):await req(()=>tx('plan').get('seed'));
+ if(hecho||recetas.length)return;
+ let i=0;for(const [nombre,tiempo,tags,ing,pasos] of EJEMPLOS){
+  await guardarReceta({id:'ej'+(i++),nombre,foto:'',tiempo:String(tiempo),etiquetas:tags.split(',').map(t=>t.trim()),ingredientes:ing,pasos})}
+ if(modoMem)lsSet('des_seed',1);else await req(()=>tx('plan','readwrite').put(1,'seed'));
+ await cargar();
+}
+
+const EJEMPLOS_COM=[["Sopa de fideo", 20, "sopa, económico, favorito", "1 paquete de fideo\n2 jitomates\n1/4 de cebolla\n1 diente de ajo\n4 tazas de caldo de pollo\n1 cda de aceite", "1. Licúa jitomate, cebolla y ajo con un poco de caldo.\n2. Dora el fideo en el aceite moviendo seguido.\n3. Agrega lo licuado y fríe 2 min.\n4. Añade el caldo y cocina 10 min a fuego medio."], ["Arroz rojo con pollo", 40, "pollo, completo", "1 taza de arroz\n2 jitomates\n1/4 de cebolla\n1 diente de ajo\n2 tazas de caldo de pollo\nPiezas de pollo cocido\nZanahoria y chícharos", "1. Remoja y escurre el arroz; dóralo en aceite.\n2. Licúa jitomate, cebolla y ajo y agrégalo.\n3. Añade caldo, verduras y el pollo.\n4. Tapa y cocina a fuego bajo 20 min."], ["Tinga de pollo", 30, "pollo, tostadas", "2 pechugas de pollo cocidas y deshebradas\n3 jitomates\n1 cebolla en rodajas\n1 chile chipotle (opcional, poco)\nTostadas, crema y queso fresco", "1. Acitrona la cebolla.\n2. Licúa jitomate con chipotle y agrégalo.\n3. Añade el pollo y cocina 10 min.\n4. Sirve en tostadas con crema y queso."], ["Albóndigas en caldillo", 45, "carne, favorito", "500 g de carne molida\n1 huevo\n1/4 taza de arroz crudo\n3 jitomates\n1/4 de cebolla\n1 diente de ajo\nZanahoria y papas en cubos", "1. Mezcla la carne con huevo, arroz y sal; forma bolitas.\n2. Licúa jitomate, cebolla y ajo con agua y hierve.\n3. Agrega las albóndigas, papas y zanahoria.\n4. Cocina 25 min a fuego medio."], ["Espagueti rojo", 25, "pasta, rápido", "1 paquete de espagueti\n3 jitomates\n1/4 de cebolla\n1 diente de ajo\n1/2 taza de crema\nQueso parmesano o manchego", "1. Cuece la pasta en agua con sal.\n2. Licúa jitomate, cebolla, ajo y crema.\n3. Calienta la salsa 5 min y mezcla con la pasta.\n4. Sirve con queso."], ["Milanesa de pollo con puré", 35, "pollo, favorito", "2 pechugas aplanadas\n1 huevo\nPan molido\n4 papas\n1/4 taza de leche\n1 cda de mantequilla", "1. Pasa el pollo por huevo y pan molido.\n2. Fríe en poco aceite 4 min por lado.\n3. Cuece las papas y máchacalas con leche, mantequilla y sal.\n4. Sirve juntos."], ["Picadillo", 30, "carne, económico", "500 g de carne molida\n2 papas en cubitos\n1 zanahoria en cubitos\n2 jitomates\n1/4 de cebolla\n1 diente de ajo", "1. Dora la carne con la cebolla.\n2. Agrega papa y zanahoria.\n3. Licúa jitomate y ajo y añádelo.\n4. Cocina tapado 15 min. Sirve con arroz o tortillas."], ["Caldo de pollo con verduras", 60, "sopa, saludable", "Piezas de pollo\n2 zanahorias\n2 papas\n1 calabacita\n1 elote en trozos\n1/4 de cebolla\n1 diente de ajo\nArroz y limón para servir", "1. Hierve el pollo con cebolla, ajo y sal 30 min.\n2. Agrega zanahoria, elote y papas; cocina 15 min.\n3. Añade la calabacita 5 min más.\n4. Sirve con arroz y limón."], ["Tacos dorados de pollo", 30, "pollo, fin de semana", "12 tortillas de maíz\nPollo deshebrado\nLechuga\nCrema y queso fresco\nSalsa de jitomate", "1. Rellena las tortillas con pollo y enrolla.\n2. Fríe hasta que doren.\n3. Sirve con lechuga, crema, queso y salsa."], ["Enfrijoladas", 20, "vegetariano, rápido", "8 tortillas de maíz\n2 tazas de frijoles\nQueso fresco\nCrema\n1/4 de cebolla", "1. Licúa los frijoles con un poco de su caldo.\n2. Calienta la salsa de frijol.\n3. Pasa las tortillas calientes por la salsa y dobla.\n4. Sirve con queso, crema y cebolla."], ["Pescado empanizado con arroz", 30, "pescado, saludable", "4 filetes de pescado\n1 huevo\nPan molido\nLimón\nArroz blanco", "1. Sazona el pescado con sal y limón.\n2. Pásalo por huevo y pan molido.\n3. Fríe 3 min por lado.\n4. Sirve con arroz y ensalada."], ["Calabacitas con queso", 20, "vegetariano, saludable", "4 calabacitas en cubos\n1 elote desgranado\n2 jitomates\n1/4 de cebolla\nQueso Oaxaca o panela", "1. Acitrona la cebolla.\n2. Agrega jitomate picado, calabacitas y elote.\n3. Tapa y cocina 10 min.\n4. Añade el queso y deja que se derrita."], ["Bistec a la mexicana", 25, "carne, rápido", "500 g de bistec en tiras\n2 jitomates\n1/2 cebolla\n1 chile serrano (opcional)\nFrijoles y tortillas", "1. Dora el bistec en poco aceite.\n2. Agrega cebolla, jitomate y chile picados.\n3. Cocina 10 min.\n4. Sirve con frijoles y tortillas."]];
+async function sembrarComidas(){
+ const hecho=modoMem?lsGet('des_seedc'):await req(()=>tx('plan').get('seedc'));
+ if(hecho||recetas.some(r=>tipoDe(r)==='com'))return;
+ let i=0;for(const [nombre,tiempo,tags,ing,pasos] of EJEMPLOS_COM){
+  await guardarReceta({id:'ejc'+(i++),tipo:'com',nombre,foto:'',tiempo:String(tiempo),etiquetas:tags.split(',').map(t=>t.trim()),ingredientes:ing,pasos})}
+ if(modoMem)lsSet('des_seedc',1);else await req(()=>tx('plan','readwrite').put(1,'seedc'));
+ await cargar();
+}
+
+try{ver('hoy')}catch(e){mostrarError(e)}
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+abrirDB().then(cargar).then(sembrar).then(sembrarComidas).then(cargarFondos).catch(e=>{console.warn(e);modoMem=true;return cargar().then(sembrar).then(sembrarComidas)}).catch(mostrarError).then(()=>{try{ver('hoy')}catch(e){mostrarError(e)}sync()});
+window.addEventListener('unhandledrejection',e=>{e.preventDefault();console.warn(e.reason)});
+</script>
+</body>
+</html>
